@@ -45,6 +45,7 @@ npm run clean-inspections [-- <id>|--all]  # ล้างรอบตรวจ�
 npm run dev      # API ที่ :4000
 npm test         # unit + HTTP + integration (integration ใช้ MongoDB ชั่วคราว — ครั้งแรกดาวน์โหลดตัว MongoDB, เปิดไม่ได้จะข้าม)
 node samples/make-sample.js   # สร้างไฟล์ตัวอย่างสำหรับทดสอบ Import
+node samples/make-demo.js     # ไฟล์สาธิต 2 ปี (samples/demo/) — ปีก่อนรูปแบบมาตรฐาน + ปีใหม่คอลัมน์ต่างกัน
 
 cd aimslog-frontend/frontend && npm install && npm run dev   # :5173
 ```
