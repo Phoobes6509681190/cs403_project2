@@ -86,7 +86,7 @@ export default function AssetImportPage() {
 
   const missingStatus = Object.values(statusMapping).some((v) => !v)
   const missingBudget = Object.values(budgetMapping).some((v) => !v.trim())
-  const canImport = preview && (preview.newRows > 0 || preview.changedTotal > 0) && !missingStatus && !missingBudget
+  const canImport = preview && (preview.newRows > 0 || preview.changedTotal > 0 || preview.incompleteRows > 0) && !missingStatus && !missingBudget
 
   const confirmImport = async () => {
     setImporting(true)
@@ -205,8 +205,15 @@ export default function AssetImportPage() {
             <Stat label="รายการใหม่" value={preview.newRows} tone="ok" />
             <Stat label="ตรงกับในระบบ" value={preview.sameRows} />
             <Stat label="จะอัปเดตตามไฟล์" value={preview.changedTotal} tone={preview.changedTotal ? 'warn' : undefined} />
-            <Stat label="ข้อมูลไม่ครบ" value={preview.errors.length} tone={preview.errors.length ? 'bad' : undefined} />
+            <Stat label="ข้อมูลไม่ครบ (แยกไว้)" value={preview.errors.length} tone={preview.errors.length ? 'bad' : undefined} />
           </div>
+          {preview.errors.length > 0 && (
+            <RowTable
+              title="แถวที่ข้อมูลไม่ครบ"
+              note="แถวที่ขาดเลขครุภัณฑ์หรือชื่อ จะถูกนำเข้าแยกไว้เป็นสถานะ “ข้อมูลบางส่วนผิด” (ไม่นับในยอด ไม่เข้ารอบตรวจ) แล้วค่อยเปิดไปเติมข้อมูลทีหลัง · แถวที่ขาดทั้งเลขและชื่อจะไม่ถูกนำเข้า"
+              rows={preview.errors.map((e) => ({ ...e, reason: e.incomplete ? `${e.reason} — นำเข้าแยกไว้` : `${e.reason} — ไม่นำเข้า` }))}
+            />
+          )}
 
           {preview.unknownStatuses.length > 0 && (
             <Card className="p-4">
@@ -359,6 +366,14 @@ export default function AssetImportPage() {
             <Stat label="ตรงกันอยู่แล้ว" value={result.sameCount || 0} />
             <Stat label="ล้มเหลว" value={result.failedRows.length} tone={result.failedRows.length ? 'bad' : undefined} />
           </div>
+          {result.incompleteCount > 0 && (
+            <div className="mb-3 rounded-xl border border-warn/40 bg-warnsoft px-4 py-3 text-[13px] flex flex-wrap items-center gap-2">
+              <span className="flex-1 min-w-[220px]">
+                นำเข้าแยกไว้ <b>{nf(result.incompleteCount)}</b> รายการที่ข้อมูลไม่ครบ (สถานะ “ข้อมูลบางส่วนผิด”) — เปิดไปเติมเลข/ชื่อ แล้วเปลี่ยนสถานะ
+              </span>
+              <Link to="/assets?status=dataerror"><Btn variant="primary">ไปเติมข้อมูล ({nf(result.incompleteCount)})</Btn></Link>
+            </div>
+          )}
           {result.failedRows.length > 0 && <RowTable title="รายการที่นำเข้าไม่สำเร็จ" rows={result.failedRows} />}
           <div className="flex gap-2 mt-4">
             <Btn onClick={reset}>นำเข้าไฟล์ใหม่</Btn>
@@ -382,10 +397,11 @@ function Stat({ label, value, tone }) {
   )
 }
 
-function RowTable({ title, rows }) {
+function RowTable({ title, rows, note }) {
   return (
     <Card className="p-4">
       <h3 className="font-semibold mb-2 text-bad">{title} ({nf(rows.length)})</h3>
+      {note && <p className="text-[12px] text-muted mb-2">{note}</p>}
       <div className="scroll-x max-h-64 overflow-y-auto">
         <table className="w-full min-w-[400px] text-[12px]">
           <thead>
