@@ -115,7 +115,6 @@ export default function CommitteePage() {
     const same = selected.length === active.committee.length && active.committee.every((c) => selected.includes(c.id))
     return (
       <div className="space-y-4 max-w-2xl">
-        <Link to="/inspection" className="text-[13px] text-muted hover:text-ink">← กลับไปหน้าตรวจนับ</Link>
         <Card className="p-5 space-y-3">
           <h3 className="font-semibold">แก้ไขรายชื่อกรรมการ · รอบปีงบประมาณ {active.budgetYear}</h3>
           <p className="text-[12px] text-muted">
@@ -135,7 +134,6 @@ export default function CommitteePage() {
 
   return (
     <div className="space-y-4 max-w-2xl">
-      <Link to="/inspection" className="text-[13px] text-muted hover:text-ink">← กลับไปหน้าตรวจนับ</Link>
       <ol className="flex gap-2 text-[12px]">
         {STEPS.map((s, i) => (
           <li key={s} className={`flex-1 rounded-xl px-3 py-2 border ${i === step ? 'border-brand bg-brandsoft text-brandink font-medium' : i < step ? 'border-line text-ink' : 'border-line text-faint'}`}>

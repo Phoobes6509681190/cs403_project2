@@ -1,6 +1,6 @@
 import { canEdit as canEditRole, canDelete } from '../data/roles'
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { getUsers } from '../services/userService'
 import Pagination from '../components/Pagination'
 import Icon from '../components/icon'
@@ -35,6 +35,7 @@ const COLUMNS = [
 const emptyFilters = { status: '', room: '', budget: '', year: '', building: '', floor: '', roomNo: '', brand: '', model: '', cat: '', holder: '' }
 
 export default function AssetListPage() {
+  const navigate = useNavigate()
   const { role } = useAuth()
   const canEdit = canEditRole(role)
   const canRemove = canDelete(role) // ลบได้เฉพาะผู้ดูแลระบบ
@@ -336,7 +337,13 @@ export default function AssetListPage() {
                 </thead>
                 <tbody>
                   {result.items.map((a, i) => (
-                    <tr key={a.id} className={`border-b border-line last:border-0 hover:bg-surface2 ${selected.includes(a.id) ? 'bg-brandsoft/50' : ''}`}>
+                    <tr
+                      key={a.id}
+                      // ดับเบิลคลิกที่แถวเพื่อเปิดรายละเอียด (ยกเว้นตอนกดช่องติ๊ก/ปุ่ม/ลิงก์ในแถว)
+                      onDoubleClick={(e) => { if (!e.target.closest('input, button, a')) navigate(`/assets/${a.id}`) }}
+                      title="ดับเบิลคลิกเพื่อดูรายละเอียด"
+                      className={`border-b border-line last:border-0 hover:bg-surface2 cursor-pointer ${selected.includes(a.id) ? 'bg-brandsoft/50' : ''}`}
+                    >
                       {canEdit && (
                         <td className="py-3 pr-2">
                           <input type="checkbox" aria-label="เลือก" className="w-4 h-4" checked={selected.includes(a.id)} onChange={() => toggleSel(a.id)} />

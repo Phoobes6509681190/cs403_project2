@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import Icon from '../components/icon'
 import { Card, Btn, StatusPill, LoadingState, ErrorState, EmptyState } from '../components/UI'
 import AssetForm, { assetToForm, formToPayload } from '../components/AssetForm'
@@ -16,7 +16,6 @@ import { formatDateTH, formatDateTimeTH, currency } from '../utils/format'
 
 export default function AssetDetailPage() {
   const { id } = useParams()
-  const navigate = useNavigate()
   const [asset, setAsset] = useState(null)
   const [history, setHistory] = useState([])
   const [state, setState] = useState('loading')
@@ -96,10 +95,6 @@ export default function AssetDetailPage() {
 
   return (
     <div className="space-y-4">
-      <button onClick={() => navigate('/assets')} className="flex items-center gap-1.5 text-[13px] text-muted hover:text-ink">
-        <Icon name="left" className="w-4 h-4" /> กลับไปรายการครุภัณฑ์
-      </button>
-
       <Card className="p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
