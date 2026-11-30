@@ -5,7 +5,7 @@ const AssetHistory = require("../models/AssetHistory");
 const { STATUS_KEYS, statusFromLabel } = require("../constants/status");
 const { parseWorkbook, FIELDS } = require("../services/import.service");
 const { getBudgetMap } = require("../services/budget.service");
-const { classify, rowLocationLabel, LOCATION_PARTS } = require("../services/importCompare");
+const { classify, rowLocationLabel, LOCATION_PARTS, key } = require("../services/importCompare");
 
 const fail = (res, code, message) => res.status(code).json({ success: false, message });
 const PREVIEW_LIMIT = 300;
@@ -37,6 +37,10 @@ const statusResolver = (statusMapping = {}) => (r) => {
   const k = r.statusKey || statusMapping[r.statusLabel];
   return STATUS_KEYS.includes(k) ? k : null;
 };
+
+// แถวที่ขาดเลขหรือชื่อ (แต่ไม่ขาดทั้งคู่) นำเข้าแยกไว้ได้
+const isSalvageable = (r) => !!(r.data.assetCode || r.data.name);
+const placeholder = (r) => `${r.sheet} แถว ${r.row}`;
 
 const brief = (a) => ({ id: String(a._id), code: a.assetCode, name: a.name, room: a.location?.label || "", status: a.status });
 
@@ -92,7 +96,9 @@ exports.preview = async (req, res) => {
       duplicates: c.same.length + c.changed.length, // คงไว้ให้หน้าเว็บเดิมใช้ได้
       dupInFile: c.dupInFile.map((r) => ({ row: r.row, sheet: r.sheet, reason: "ซ้ำกับแถวก่อนหน้าในไฟล์/ชีตอื่น (เลขและชื่อเดียวกัน)" })),
       unrecognizedCodes,
-      errors: c.invalid.map((r) => ({ row: r.row, sheet: r.sheet, reason: r.errors.join(", ") })),
+      // แถวข้อมูลไม่ครบ: ถ้ามีเลขหรือชื่ออย่างใดอย่างหนึ่ง จะนำเข้าแยกไว้ (สถานะ "ข้อมูลบางส่วนผิด") ให้เติมทีหลัง
+      errors: c.invalid.map((r) => ({ row: r.row, sheet: r.sheet, reason: r.errors.join(", "), incomplete: isSalvageable(r) })),
+      incompleteRows: c.invalid.filter(isSalvageable).length,
       unknownStatuses: [...unknownStatuses].map(([label, count]) => ({ label, count })),
       unknownBudgets: [...unknownBudgets.values()],
       budgets: [...new Set(budgetMap.values())],
@@ -169,7 +175,7 @@ exports.commit = async (req, res) => {
     const c = classify(parsed.rows, assets, resolve);
     const who = { changedBy: req.user?.userId, changedByName: req.user?.name || req.user?.username };
 
-    const failedRows = c.invalid.map((r) => ({ row: r.row, sheet: r.sheet, reason: r.errors.join(", ") }));
+    const failedRows = [];
     const skippedRows = c.dupInFile.map((r) => ({ row: r.row, sheet: r.sheet, reason: "ซ้ำกับแถวก่อนหน้าในไฟล์/ชีตอื่น" }));
 
     // 1) เพิ่มรายการใหม่
@@ -202,6 +208,50 @@ exports.commit = async (req, res) => {
     if (inserted.length) {
       await AssetHistory.insertMany(inserted.map((a) => ({ asset: a._id, action: "import", ...who })));
     }
+
+    // 1b) แถวข้อมูลไม่ครบ (ไม่มีเลขหรือไม่มีชื่อ) — ไม่ทิ้ง แต่นำเข้าแยกไว้เป็นสถานะ "ข้อมูลบางส่วนผิด"
+    //     (ไม่นับในยอด ไม่เข้ารอบตรวจ ไม่ออกในรายงานที่พิมพ์) ให้ผู้นำเข้าเปิดไปเติมข้อมูลแล้วเปลี่ยนสถานะเอง
+    //     ใส่เลข/ชื่อชั่วคราวที่บอกชีตและแถว — นำเข้าไฟล์เดิมซ้ำจะไม่สร้างซ้ำ (เทียบเลข+ชื่อชั่วคราวเดิม)
+    const known = new Set(assets.map((a) => key(a.assetCode, a.name)));
+    const incompleteDocs = [];
+    for (const r of c.invalid) {
+      if (!isSalvageable(r)) {
+        failedRows.push({ row: r.row, sheet: r.sheet, reason: "ไม่มีทั้งเลขครุภัณฑ์และชื่อสินทรัพย์" });
+        continue;
+      }
+      const assetCode = r.data.assetCode || `ไม่มีเลข (${placeholder(r)})`;
+      const name = r.data.name || `ไม่มีชื่อ (${placeholder(r)})`;
+      if (known.has(key(assetCode, name))) {
+        skippedRows.push({ row: r.row, sheet: r.sheet, reason: "ข้อมูลไม่ครบ — นำเข้าแยกไว้แล้วจากครั้งก่อน" });
+        continue;
+      }
+      known.add(key(assetCode, name));
+      const why = `ข้อมูลไม่ครบจากไฟล์: ${r.errors.join(", ")} (สภาพในไฟล์ "${r.statusLabel || "-"}") — เติมข้อมูลแล้วเปลี่ยนสถานะ`;
+      incompleteDocs.push({
+        ...r.data,
+        assetCode,
+        name,
+        status: "dataerror",
+        note: [r.data.note, why].filter(Boolean).join(" / "),
+        budget: (r.budgetAbbr && budgetMap.get(r.budgetAbbr)) || r.data.fundSource || "ไม่ระบุ",
+        legacy: { ...r.raw, _row: r.row, _sheet: r.sheet, _file: fixFileName(req.file.originalname), _importedAt: new Date() }
+      });
+    }
+    let incompleteInserted = [];
+    if (incompleteDocs.length) {
+      try {
+        incompleteInserted = await Asset.insertMany(incompleteDocs, { ordered: false });
+      } catch (e) {
+        incompleteInserted = e.insertedDocs || [];
+        for (const we of e.writeErrors || []) {
+          failedRows.push({ row: incompleteDocs[we.index]?.legacy?._row, sheet: incompleteDocs[we.index]?.legacy?._sheet, reason: we.errmsg || "บันทึกไม่สำเร็จ" });
+        }
+      }
+      await AssetHistory.insertMany(incompleteInserted.map((a) => ({ asset: a._id, action: "import", ...who })));
+    }
+    const incompleteRows = incompleteInserted.map((a) => ({
+      row: a.legacy?._row, sheet: a.legacy?._sheet, id: String(a._id), reason: a.note?.split(" / ").pop() || "ข้อมูลไม่ครบ"
+    }));
 
     // 2) อัปเดตรายการที่ต่างกัน เฉพาะฟิลด์ที่ Admin เลือก — ค่าเดิมถูกเก็บในประวัติ (ก่อน → หลัง)
     let updatedCount = 0;
@@ -249,6 +299,8 @@ exports.commit = async (req, res) => {
       sameCount: c.same.length,
       skippedCount: skippedRows.length,
       skippedRows,
+      incompleteCount: incompleteInserted.length,
+      incompleteRows,
       failedRows
     });
   } catch (error) {

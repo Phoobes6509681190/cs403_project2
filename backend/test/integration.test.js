@@ -224,6 +224,29 @@ test("integration: API + MongoDB", { timeout: 10 * 60 * 1000 }, async (t) => {
     assert.strictEqual(r.data.holderUser, ids.holder);
   });
 
+  await t.test("แถวข้อมูลไม่ครบ: นำเข้าแยกไว้เป็น ข้อมูลบางส่วนผิด, นำเข้าซ้ำไม่สร้างซ้ำ, ขาดทั้งเลขและชื่อไม่นำเข้า", async () => {
+    const buf = makeXlsx([
+      ["รหัสสินทรัพย์อ้างอิง", "ชื่อสินทรัพย์", "สภาพ"],
+      ["", "ชั้นวางเครือข่าย (ยังไม่มีเลข)", "ปกติ"],
+      ["วทท-8พ-60-9/9", "", "ปกติ"],
+      ["", "", "ปกติ"]
+    ]);
+    const p = await api("POST", "/assets/import/preview", { token: tok.admin, form: fileForm(buf, "inc.xlsx") });
+    assert.strictEqual(p.data.incompleteRows, 2);
+    const c = await api("POST", "/assets/import", { token: tok.admin, form: fileForm(buf, "inc.xlsx") });
+    assert.strictEqual(c.status, 200);
+    assert.strictEqual(c.data.incompleteCount, 2);
+    assert.strictEqual(c.data.successCount, 0);
+    assert.deepStrictEqual(c.data.failedRows.map((f) => f.reason), ["ไม่มีทั้งเลขครุภัณฑ์และชื่อสินทรัพย์"]);
+    const list = await api("GET", "/assets?status=dataerror&perPage=50", { token: tok.admin });
+    const mine = list.data.items.filter((a) => a.code.startsWith("ไม่มีเลข") || a.name.startsWith("ไม่มีชื่อ"));
+    assert.strictEqual(mine.length, 2);
+    const again = await api("POST", "/assets/import", { token: tok.admin, form: fileForm(buf, "inc.xlsx") });
+    assert.strictEqual(again.data.incompleteCount, 0, "นำเข้าซ้ำไม่สร้างซ้ำ");
+    // ลบทิ้งเพื่อไม่ให้กระทบยอดในเทสต์ถัดไป
+    for (const a of mine) await api("DELETE", `/assets/${a.id}`, { token: tok.admin });
+  });
+
   await t.test("บันทึกกิจกรรมแบบสรุป: นำเข้าหลายชิ้นรวมเป็นแถวเดียว", async () => {
     const d = await api("GET", "/activity?action=import", { token: tok.admin });
     assert.ok(d.data.total > 1, "แบบทีละรายการมีหลายแถว");

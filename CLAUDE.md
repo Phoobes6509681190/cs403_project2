@@ -33,6 +33,7 @@ Deploy: Frontend บน Vercel, Backend บน Render
   (dev: `vite.config.js` proxy → :4000, prod: `vercel.json` rewrites → Render)
 - Response ของ asset ใช้ชื่อฟิลด์ฝั่ง Frontend (`code, cat, room, owner, ...`) — แปลงใน `backend/src/services/assetDto.js`
 - Import 2 ขั้น: `POST /api/assets/import/preview` (เทียบกับระบบ: ใหม่ / ตรงกัน / ต่างกัน / หายจากไฟล์) → `POST /api/assets/import` (เพิ่มใหม่ + อัปเดตให้ตรงกับไฟล์, ค่าเดิมเก็บในประวัติ)
+  แถวขาดเลขหรือชื่อ: นำเข้าแยกไว้เป็น `dataerror` (เลข/ชื่อชั่วคราว `ไม่มีเลข (ชีต แถว N)`) ให้เติมทีหลัง · ขาดทั้งคู่ไม่นำเข้า
 - Real-time ตรวจนับใช้ polling ไม่ใช้ WebSocket
 - Export Excel ทำฝั่ง Frontend (`xlsx`), PDF ใช้การพิมพ์ของเบราว์เซอร์ (ภาษาไทยไม่ต้องฝังฟอนต์)
 

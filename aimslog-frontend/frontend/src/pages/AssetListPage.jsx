@@ -1,6 +1,6 @@
 import { canEdit as canEditRole, canDelete } from '../data/roles'
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { getUsers } from '../services/userService'
 import Pagination from '../components/Pagination'
 import Icon from '../components/icon'
@@ -9,7 +9,7 @@ import {
   LoadingState, ErrorState, EmptyState, Spinner, useToast,
 } from '../components/UI'
 import AssetForm, { emptyAssetForm, assetToForm, formToPayload } from '../components/AssetForm'
-import { STATUS_OPTIONS } from '../data/statusConfig'
+import { STATUS, STATUS_OPTIONS } from '../data/statusConfig'
 import { getAssets, getAssetOptions, createAsset, updateAsset, deleteAsset, bulkDeleteAssets } from '../services/assetService'
 import { useDebounce } from '../hooks/useDebounce'
 import { useAuth } from '../hooks/useAuth'
@@ -42,7 +42,12 @@ export default function AssetListPage() {
   const toast = useToast()
 
   const [q, setQ] = useState('')
-  const [filters, setFilters] = useState(emptyFilters)
+  // ?status=dataerror จากหน้านำเข้า (ลิงก์ "ไปเติมข้อมูล") — เปิดมาพร้อมกรองสถานะนั้น
+  const [searchParams] = useSearchParams()
+  const [filters, setFilters] = useState(() => {
+    const st = searchParams.get('status')
+    return { ...emptyFilters, status: st && STATUS[st] ? st : '' }
+  })
   const setFilter = (k, v) => setFilters((f) => ({ ...f, [k]: v }))
   const activeFilters = Object.values(filters).filter(Boolean).length
   const [sort, setSort] = useState({ key: '', dir: 'asc' })
