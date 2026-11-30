@@ -4,6 +4,7 @@ import { Card, Btn, StatCard, RoomBars, Donut, LoadingState, ErrorState, useToas
 import { getReportSummary, getReportDetail } from '../services/reportService'
 import { getBudgets } from '../services/assetService'
 import { STATUS, DATA_ISSUE } from '../data/statusConfig'
+import BudgetStatusBars from '../components/BudgetStatusBars'
 import { exportReportExcel, SUMMARY_COLUMNS } from '../utils/reportExport'
 import { nf, pct, formatDateTH } from '../utils/format'
 
@@ -103,7 +104,7 @@ export default function ReportPage() {
         <p className="text-[12px]">ข้อมูล ณ วันที่ {formatDateTH(summary.generatedAt)}</p>
       </div>
 
-      <div className="grid gap-4 grid-cols-2 xl:grid-cols-5 print:hidden">
+      <div className="grid gap-4 grid-cols-2 xl:grid-cols-5 print:grid-cols-5 print:gap-2 break-inside-avoid">
         <StatCard label="ทั้งหมด (ไม่รวมจำหน่ายแล้ว)" value={total} sub={`จำหน่ายแล้ว ${nf(summary.transferred)} รายการ`} />
         <StatCard label="ปกติ" value={byStatus.ok || 0} sub={`${pct(byStatus.ok, total)}%`} color="var(--ok)" />
         <StatCard label="ชำรุด" value={byStatus.broken || 0} sub={`${pct(byStatus.broken, total)}%`} color="var(--bad)" />
@@ -121,7 +122,7 @@ export default function ReportPage() {
       )}
 
       {inspection && (
-        <Card className="p-4 text-[13px] print:hidden">
+        <Card className="p-4 text-[13px] print:p-2 print:text-[11px] break-inside-avoid">
           รอบตรวจนับล่าสุด ปีงบประมาณ {inspection.budgetYear} ({inspection.status === 'open' ? 'กำลังดำเนินการ' : `ปิดแล้ว ${formatDateTH(inspection.closedAt)}${inspection.closedBy ? ` โดย ${inspection.closedBy}` : ''}`})
           {inspection.closeReason && <span className="block text-[12px] text-warn mt-1">ปิดแทนผู้เปิดรอบ — เหตุผล: {inspection.closeReason}</span>}
           · ตรวจแล้ว {nf(inspection.progress.checked)} จาก {nf(inspection.progress.total)} รายการ ({inspection.progress.percent}%)
@@ -165,7 +166,12 @@ export default function ReportPage() {
         </div>
       </Card>
 
-      <div className="grid gap-5 lg:grid-cols-3 print:hidden">
+      <Card className="p-4 break-inside-avoid">
+        <h3 className="font-semibold mb-3">กราฟจำนวนครุภัณฑ์แยกตามงบประมาณและสถานะ</h3>
+        <BudgetStatusBars groups={groups} />
+      </Card>
+
+      <div className="grid gap-5 lg:grid-cols-3 print:grid-cols-2 print:gap-3 break-inside-avoid">
         <Card className="p-4">
           <h3 className="font-semibold mb-3">สัดส่วนสถานะ</h3>
           <div className="flex items-center gap-4">
@@ -182,7 +188,7 @@ export default function ReportPage() {
           </div>
         </Card>
 
-        <Card className="lg:col-span-2 p-4">
+        <Card className="lg:col-span-2 print:col-span-1 p-4">
           <h3 className="font-semibold mb-3">จำนวนตามสถานที่ (10 อันดับแรก)</h3>
           {byRoom.length ? <RoomBars data={byRoom} max={max} /> : <p className="text-[13px] text-muted">ไม่มีข้อมูล</p>}
         </Card>

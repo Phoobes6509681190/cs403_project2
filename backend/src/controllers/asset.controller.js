@@ -1,3 +1,4 @@
+const { fixFileName } = require("../utils/fileName");
 const mongoose = require("mongoose");
 const Asset = require("../models/Asset");
 const AssetHistory = require("../models/AssetHistory");
@@ -35,7 +36,7 @@ function legacyDto(legacy) {
     .filter(([k, v]) => !k.startsWith("_") && v !== null && v !== undefined && !["", "-"].includes(String(v).trim()))
     .map(([label, value]) => ({ label, value: String(value) }));
   return {
-    file: legacy._file || "", sheet: legacy._sheet || "", row: legacy._row || null, importedAt: legacy._importedAt || null,
+    file: fixFileName(legacy._file), sheet: legacy._sheet || "", row: legacy._row || null, importedAt: legacy._importedAt || null,
     columns
   };
 }

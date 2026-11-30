@@ -110,12 +110,20 @@ body {
 .table-scroll tbody tr.border-b:last-child > * {
   border-bottom: 0;
 }
+.table-scroll .sticky-col {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  background: var(--surface);
+  box-shadow: -8px 0 8px -8px rgba(0, 0, 0, 0.25);
+}
 .table-scroll thead th {
   background: var(--surface); /* พื้นหลังที่ตัว th — thead แบบ sticky ไม่วาดพื้นหลังให้ทุกเบราว์เซอร์ */
 }
 @media print {
   .table-scroll { max-height: none; overflow: visible; }
   .table-scroll thead { position: static; box-shadow: none; }
+  .table-scroll .sticky-col { position: static; box-shadow: none; }
 }
 ::-webkit-scrollbar {
   width: 10px;
@@ -145,6 +153,8 @@ body {
   }
   body { background: #ffffff !important; }
   @page { size: A4; margin: 12mm; }
+  /* พิมพ์สีของกราฟ/ป้ายสถานะด้วย (เบราว์เซอร์ตัดพื้นหลังทิ้งตอนพิมพ์ถ้าไม่ระบุ) */
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
 /* โลโก้สาขา: ดำในธีมสว่าง ขาวในธีมมืด (ทำตามกติกาธีมเดียวกับตัวแปรสีด้านบน) */

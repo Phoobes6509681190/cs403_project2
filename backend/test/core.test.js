@@ -132,3 +132,13 @@ test("parseWorkbook: หลายชีต — รวมทุกชีตที
   const only = parseWorkbook(buf, { sheets: ["งบพิเศษ"] });
   assert.deepStrictEqual(only.selectedSheets, ["งบพิเศษ"]);
 });
+
+test("ชื่อไฟล์ภาษาไทยที่ multer อ่านเป็น latin1 ถูกแปลงกลับเป็น UTF-8", () => {
+  const { fixFileName } = require("../src/utils/fileName");
+  const garbled = Buffer.from("ทะเบียน-2569.xlsx", "utf8").toString("latin1");
+  assert.strictEqual(fixFileName(garbled), "ทะเบียน-2569.xlsx");
+  assert.strictEqual(fixFileName("ทะเบียน.xlsx"), "ทะเบียน.xlsx");
+  assert.strictEqual(fixFileName("demo.xlsx"), "demo.xlsx");
+  assert.strictEqual(fixFileName("café.xlsx"), "café.xlsx");
+  assert.strictEqual(fixFileName(undefined), "");
+});

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { STATUS } from '../data/statusConfig'
 import { Btn, ConfirmDialog, StatusPill } from './UI'
+import StatusSelect from './StatusSelect'
 
 // ผลตรวจที่เลือกได้ (ตรงกับ INSPECT_RESULTS ฝั่ง backend)
 export const INSPECT_ACTIONS = ['ok', 'broken', 'unneeded', 'transferred', 'missing'].map((key) => ({ key }))
@@ -28,18 +29,12 @@ export function InspectPicker({ current, currentNote = '', disabled, onSave, onC
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
-        <select
+        <StatusSelect
           value={status}
-          onChange={(e) => setStatus(e.target.value)}
+          onChange={setStatus}
+          options={INSPECT_ACTIONS.map((a) => a.key)}
           disabled={disabled}
-          aria-label="ผลการตรวจ"
-          className="min-h-[44px] min-w-[180px] rounded-xl border border-line bg-surface px-3 text-[13px] focus:border-brand"
-        >
-          <option value="">— เลือกผลการตรวจ —</option>
-          {INSPECT_ACTIONS.map((a) => (
-            <option key={a.key} value={a.key}>{STATUS[a.key].label}</option>
-          ))}
-        </select>
+        />
         <input
           value={note}
           onChange={(e) => setNote(e.target.value)}

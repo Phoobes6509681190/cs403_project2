@@ -97,12 +97,12 @@ export function SelectField({ label, required, options, className = '', ...rest 
 
 export function StatCard({ label, value, sub, color }) {
   return (
-    <Card className="p-5">
+    <Card className="p-5 print:p-2 print:rounded-xl">
       <p className="text-[12px] text-muted flex items-center gap-1.5">
         <span className="w-1.5 h-1.5 rounded-full" style={{ background: color || 'var(--ink)' }} />
         {label}
       </p>
-      <p className="mt-1 text-[28px] leading-none font-semibold font-mono tabular-nums">{nf(value)}</p>
+      <p className="mt-1 text-[28px] print:text-[18px] leading-none font-semibold font-mono tabular-nums">{nf(value)}</p>
       <p className="mt-1.5 text-[11px] text-faint">{sub}</p>
     </Card>
   )
