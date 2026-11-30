@@ -1,3 +1,4 @@
+const { fixFileName } = require("../utils/fileName");
 const Asset = require("../models/Asset");
 const Budget = require("../models/Budget");
 const AssetHistory = require("../models/AssetHistory");
@@ -184,7 +185,7 @@ exports.commit = async (req, res) => {
         status,
         // งบหลักจากตัวย่อในเลขครุภัณฑ์ (แยกงบพิเศษ/งบกองทุนได้) ถ้าแยกไม่ได้จึงใช้แหล่งเงิน
         budget: (r.budgetAbbr && budgetMap.get(r.budgetAbbr)) || r.data.fundSource || "ไม่ระบุ",
-        legacy: { ...r.raw, _row: r.row, _sheet: r.sheet, _file: req.file.originalname, _importedAt: new Date() }
+        legacy: { ...r.raw, _row: r.row, _sheet: r.sheet, _file: fixFileName(req.file.originalname), _importedAt: new Date() }
       });
     }
     let inserted = [];
@@ -226,7 +227,7 @@ exports.commit = async (req, res) => {
         } else asset[d.field] = d.incoming;
       }
       // เก็บค่าดิบจากไฟล์ล่าสุดไว้ด้วย (คอลัมน์อื่นที่ไม่ได้จับคู่ก็ยังดูได้ในหน้ารายละเอียด)
-      asset.legacy = { ...x.row.raw, _row: x.row.row, _sheet: x.row.sheet, _file: req.file.originalname, _importedAt: new Date() };
+      asset.legacy = { ...x.row.raw, _row: x.row.row, _sheet: x.row.sheet, _file: fixFileName(req.file.originalname), _importedAt: new Date() };
       await asset.save();
       await AssetHistory.create({
         asset: asset._id,

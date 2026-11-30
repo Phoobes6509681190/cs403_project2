@@ -2,6 +2,7 @@ import { canEdit as canEditRole, canDelete } from '../data/roles'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getUsers } from '../services/userService'
+import Pagination from '../components/Pagination'
 import Icon from '../components/icon'
 import {
   Card, Btn, StatusPill, Modal, ConfirmDialog, Combobox,
@@ -309,7 +310,7 @@ export default function AssetListPage() {
                         </button>
                       </th>
                     ))}
-                    <th />
+                    <th className="sticky-col" />
                   </tr>
                   {/* กรองรายคอลัมน์ — เลือกจากค่าที่มีอยู่ในระบบ */}
                   <tr className="border-b border-line">
@@ -330,7 +331,7 @@ export default function AssetListPage() {
                         ) : null}
                       </th>
                     ))}
-                    <th />
+                    <th className="sticky-col" />
                   </tr>
                 </thead>
                 <tbody>
@@ -351,13 +352,14 @@ export default function AssetListPage() {
                         <Link to={`/assets/${a.id}`} className="hover:text-brand hover:underline">{a.code}</Link>
                       </td>
                       <td className="py-3 pr-3">
-                        <p className="font-medium">{a.name}</p>
+                        <Link to={`/assets/${a.id}`} className="font-medium hover:text-brand hover:underline">{a.name}</Link>
                       </td>
                       <td className="py-3 pr-3 text-muted">{a.brand || '—'}</td>
                       <td className="py-3 pr-3 text-muted">{a.model || '—'}</td>
                       <td className="py-3 pr-3 text-muted whitespace-nowrap">{a.cat || '—'}</td>
                       <td className="py-3 pr-3 text-muted whitespace-nowrap">{a.owner || '—'}</td>
-                      <td className="py-3 pr-1">
+                      {/* ปุ่มดู/แก้ไข/ลบ ติดขอบขวาของตาราง เห็นได้ตลอดไม่ต้องเลื่อนไปท้ายแถว (feedback UAT) */}
+                      <td className="py-3 px-1 sticky-col">
                         <div className="flex items-center gap-1 justify-end text-faint">
                           <Link to={`/assets/${a.id}`} className="p-1.5 rounded-lg hover:text-brand hover:bg-brandsoft" title="ดูรายละเอียด">
                             <Icon name="eye" />
@@ -383,19 +385,7 @@ export default function AssetListPage() {
               {result.items.length === 0 && <EmptyState message="ไม่พบครุภัณฑ์ที่ตรงกับเงื่อนไข" />}
             </div>
 
-            {pages > 1 && (
-              <div className="flex items-center justify-between mt-4 text-[13px]">
-                <span className="text-faint">หน้า {page} จาก {pages}</span>
-                <div className="flex items-center gap-1">
-                  <button disabled={page === 1} onClick={() => setPage((p) => p - 1)} className="p-2 rounded-lg border border-line disabled:opacity-40">
-                    <Icon name="left" />
-                  </button>
-                  <button disabled={page === pages} onClick={() => setPage((p) => p + 1)} className="p-2 rounded-lg border border-line disabled:opacity-40">
-                    <Icon name="right" />
-                  </button>
-                </div>
-              </div>
-            )}
+            <Pagination page={page} pages={pages} onChange={setPage} />
           </>
         )}
       </Card>

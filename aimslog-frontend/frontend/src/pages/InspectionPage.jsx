@@ -10,6 +10,7 @@ import { usePolling } from '../hooks/usePolling'
 import { useDebounce } from '../hooks/useDebounce'
 import { useAuth } from '../hooks/useAuth'
 import { InspectPicker, INSPECT_ACTIONS, NOTE_REQUIRED } from '../components/InspectButtons'
+import StatusSelect from '../components/StatusSelect'
 import RoundResultsTable from '../components/RoundResultsTable'
 import RoundHistory from '../components/RoundHistory'
 import { STATUS } from '../data/statusConfig'
@@ -269,16 +270,12 @@ export default function InspectionPage() {
                 <><b className="text-ink">ตรวจทั้งห้อง</b> · เหลือ {nf(roomPending)} ชิ้น (หรือติ๊กเลือกเฉพาะบางชิ้น)</>
               )}
             </p>
-            <select
+            <StatusSelect
               value={bulkStatus}
-              onChange={(e) => setBulkStatus(e.target.value)}
-              className="rounded-lg border border-line bg-surface px-3 py-2 text-[13px]"
-              aria-label="ผลที่จะบันทึกให้หลายรายการ"
-            >
-              {INSPECT_ACTIONS.map((a) => (
-                <option key={a.key} value={a.key}>{STATUS[a.key].label}</option>
-              ))}
-            </select>
+              onChange={setBulkStatus}
+              options={INSPECT_ACTIONS.map((a) => a.key)}
+              ariaLabel="ผลที่จะบันทึกให้หลายรายการ"
+            />
             {NOTE_REQUIRED.includes(bulkStatus) && (
               <input
                 value={bulkNote}
