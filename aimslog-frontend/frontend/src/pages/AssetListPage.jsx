@@ -2,6 +2,7 @@ import { canEdit as canEditRole, canDelete } from '../data/roles'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getUsers } from '../services/userService'
+import Pagination from '../components/Pagination'
 import Icon from '../components/icon'
 import {
   Card, Btn, StatusPill, Modal, ConfirmDialog, Combobox,
@@ -384,19 +385,7 @@ export default function AssetListPage() {
               {result.items.length === 0 && <EmptyState message="ไม่พบครุภัณฑ์ที่ตรงกับเงื่อนไข" />}
             </div>
 
-            {pages > 1 && (
-              <div className="flex items-center justify-between mt-4 text-[13px]">
-                <span className="text-faint">หน้า {page} จาก {pages}</span>
-                <div className="flex items-center gap-1">
-                  <button disabled={page === 1} onClick={() => setPage((p) => p - 1)} className="p-2 rounded-lg border border-line disabled:opacity-40">
-                    <Icon name="left" />
-                  </button>
-                  <button disabled={page === pages} onClick={() => setPage((p) => p + 1)} className="p-2 rounded-lg border border-line disabled:opacity-40">
-                    <Icon name="right" />
-                  </button>
-                </div>
-              </div>
-            )}
+            <Pagination page={page} pages={pages} onChange={setPage} />
           </>
         )}
       </Card>
