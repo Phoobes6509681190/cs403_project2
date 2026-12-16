@@ -61,7 +61,7 @@ Frontend ใช้ React + Vite + Tailwind CSS, Backend ใช้ Node.js + Expr
 ### Backend
 
 ```bash
-git clone <CSAR-Repository-URL>
+git clone https://github.com/ComSciThammasatU-CSAR/2569-1-cs403-final-submission-68-2_45_pkp-r2.git
 cd 2569-1-cs403-final-submission-68-2_45_pkp-r2/backend
 npm install
 cp .env.example .env        # Windows (cmd): copy .env.example .env
