@@ -60,11 +60,10 @@ Frontend ใช้ React + Vite + Tailwind CSS, Backend ใช้ Node.js + Expr
 **วิธี A: MongoDB Atlas (ฟรี ไม่ต้องติดตั้งโปรแกรม)**
 
 1. สมัครและเข้าสู่ระบบที่ [mongodb.com/atlas](https://www.mongodb.com/atlas)
-2. สร้าง cluster: ที่หน้า Project Overview กด **Create** เลือก **M0** (ฟรี) เลือก Provider และ Region ตั้งชื่อ cluster แล้วกด **Create**
+2. สร้าง cluster: เมื่อเข้าใช้ครั้งแรก mongoDB Atlas จะให้สร้าง cluster แบบ free ให้ usesr ตั้งชื่อ cluster แล้วกด set it up for me
 3. สร้าง database user: ในหน้า Security Quickstart ที่ขึ้นมา ใส่ Username และ Password (หรือใช้รหัสที่ Atlas สุ่มให้) แล้วกด **Create Database User** จดรหัสผ่านไว้ เพราะดูย้อนหลังไม่ได้ ควรใช้ตัวอักษรกับตัวเลขเท่านั้น ถ้ามีอักขระพิเศษต้องแปลงในขั้นที่ 6 (ดูหมายเหตุด้านล่าง)
-4. อนุญาต IP: ในหน้าเดียวกันกด **Add My Current IP Address** แล้วกด **Finish and Close** ถ้าภายหลังเปลี่ยนเครือข่าย (เช่น ย้ายจากบ้านไปมหาวิทยาลัย) ให้เพิ่ม IP ใหม่ที่เมนู **Network Access** (หรือ **IP Access List**) ฝั่งซ้าย
-5. ขอ connection string: ที่เมนู **Database > Clusters** กด **Connect** ที่ cluster เลือก **Drivers** แล้วคัดลอก connection string ที่ขึ้นต้นด้วย `mongodb+srv://`
-6. แก้ connection string ให้ครบ 2 จุด
+4. ขอ connection string: ที่เมนู **Database > Clusters** กด **Connect** ที่ cluster เลือก **Drivers** แล้วคัดลอก connection string ที่ขึ้นต้นด้วย `mongodb+srv://`
+5. แก้ connection string ให้ครบ 2 จุด
    - แทน `<password>` (หรือ `<db_password>`) ด้วยรหัสผ่านจริง ไม่ต้องเหลือเครื่องหมาย `<` `>`
    - เติมชื่อฐานข้อมูล `/aimslog` ต่อจาก `.mongodb.net` และก่อนเครื่องหมาย `?`
 
@@ -74,7 +73,7 @@ Frontend ใช้ React + Vite + Tailwind CSS, Backend ใช้ Node.js + Expr
    ```
 
    ชื่อฐานข้อมูลตั้งเองได้ ระบบจะสร้างให้เมื่อมีข้อมูลชุดแรก
-7. นำสตริงที่แก้แล้วไปใส่เป็นค่า `MONGO_URI` ในไฟล์ `backend/.env` (ขั้นตอนอยู่ในหัวข้อ Backend ด้านล่าง)
+6. นำสตริงที่แก้แล้วไปใส่เป็นค่า `MONGO_URI` ในไฟล์ `backend/.env` (ขั้นตอนอยู่ในหัวข้อ Backend ด้านล่าง)
 
 หมายเหตุ: ถ้ารหัสผ่านมีอักขระพิเศษ ต้องแปลงก่อนใส่ เช่น `@` เป็น `%40` และ `:` เป็น `%3A` ถ้าไม่อยากแปลง ให้ไปที่ **Database Access** แล้วตั้งรหัสผ่านใหม่ที่เป็นตัวอักษรกับตัวเลข
 
