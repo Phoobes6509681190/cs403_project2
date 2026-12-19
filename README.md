@@ -57,10 +57,22 @@ Frontend ใช้ React + Vite + Tailwind CSS, Backend ใช้ Node.js + Expr
 
 ### ตั้งค่า MongoDB
 
-**วิธี A: MongoDB Atlas (ฟรี ไม่ต้องติดตั้งโปรแกรม)**
+**วิธี A: MongoDB ในเครื่อง (ฟรี แนะนำ)**
+
+ติดตั้ง [MongoDB Community Server](https://www.mongodb.com/try/download/community) แล้วเปิดบริการให้ทำงาน หรือใช้ Docker
+
+```bash
+docker run -d --name aimslog-mongo -p 27017:27017 mongo:7
+```
+
+ค่า `MONGO_URI` ที่ใช้คือ `mongodb://localhost:27017/aimslog`
+
+**วิธี B: MongoDB Atlas (บริการบนคลาวด์)**
+
+Atlas มีแผนฟรี (M0) แต่บางบัญชีไม่แสดงให้เลือก ถ้าหน้า Deploy your cluster มีเฉพาะแผนที่คิดเงิน (M10, M30, Flex) ให้ใช้วิธี A แทน เพื่อไม่ให้เสียค่าใช้จ่าย
 
 1. สมัครและเข้าสู่ระบบที่ [mongodb.com/atlas](https://www.mongodb.com/atlas)
-2. สร้าง cluster: ที่หน้า Project Overview กด **Create** เลือก **M0** (ฟรี) เลือก Provider และ Region ตั้งชื่อ cluster แล้วกด **Create**
+2. สร้าง cluster: ที่หน้า Project Overview กด **Create** เลือกแผนฟรี **M0** เลือก Provider และ Region ตั้งชื่อ cluster แล้วกด **Create**
 3. สร้าง database user: ในหน้า Security Quickstart ที่ขึ้นมา ใส่ Username และ Password (หรือใช้รหัสที่ Atlas สุ่มให้) แล้วกด **Create Database User** จดรหัสผ่านไว้ เพราะดูย้อนหลังไม่ได้ ควรใช้ตัวอักษรกับตัวเลขเท่านั้น ถ้ามีอักขระพิเศษต้องแปลงในขั้นที่ 6 (ดูหมายเหตุด้านล่าง)
 4. อนุญาต IP: ในหน้าเดียวกันกด **Add My Current IP Address** แล้วกด **Finish and Close** ถ้าภายหลังเปลี่ยนเครือข่าย (เช่น ย้ายจากบ้านไปมหาวิทยาลัย) ให้เพิ่ม IP ใหม่ที่เมนู **Network Access** (หรือ **IP Access List**) ฝั่งซ้าย
 5. ขอ connection string: ที่เมนู **Database > Clusters** กด **Connect** ที่ cluster เลือก **Drivers** แล้วคัดลอก connection string ที่ขึ้นต้นด้วย `mongodb+srv://`
@@ -77,16 +89,6 @@ Frontend ใช้ React + Vite + Tailwind CSS, Backend ใช้ Node.js + Expr
 7. นำสตริงที่แก้แล้วไปใส่เป็นค่า `MONGO_URI` ในไฟล์ `backend/.env` (ขั้นตอนอยู่ในหัวข้อ Backend ด้านล่าง)
 
 หมายเหตุ: ถ้ารหัสผ่านมีอักขระพิเศษ ต้องแปลงก่อนใส่ เช่น `@` เป็น `%40` และ `:` เป็น `%3A` ถ้าไม่อยากแปลง ให้ไปที่ **Database Access** แล้วตั้งรหัสผ่านใหม่ที่เป็นตัวอักษรกับตัวเลข
-
-**วิธี B: MongoDB ในเครื่อง**
-
-ติดตั้ง [MongoDB Community Server](https://www.mongodb.com/try/download/community) แล้วเปิดบริการให้ทำงาน หรือใช้ Docker
-
-```bash
-docker run -d --name aimslog-mongo -p 27017:27017 mongo:7
-```
-
-ค่า `MONGO_URI` ที่ใช้คือ `mongodb://localhost:27017/aimslog`
 
 **ตรวจว่าเชื่อมต่อได้** หลังตั้งค่า `.env` และรัน `npm run dev` แล้ว เปิด `http://localhost:4000/api/health` ต้องเห็น `"database": "connected"`
 
