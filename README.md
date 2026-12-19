@@ -53,10 +53,48 @@ Frontend ใช้ React + Vite + Tailwind CSS, Backend ใช้ Node.js + Expr
 
 ## ติดตั้ง
 
-ต้องมี Node.js 20 ขึ้นไป และ MongoDB อย่างใดอย่างหนึ่ง
+ต้องมี Node.js 20 ขึ้นไป และฐานข้อมูล MongoDB อย่างใดอย่างหนึ่ง ให้เลือกวิธี A หรือ B
 
-- [MongoDB Atlas](https://www.mongodb.com/atlas) (แบบฟรีใช้ได้) สร้าง cluster และ database user แล้วเพิ่ม IP ของเครื่องใน Network Access จากนั้นเอา connection string (`mongodb+srv://...`) ไปใช้
-- หรือ MongoDB ในเครื่อง ใช้ `mongodb://localhost:27017/aimslog`
+### ตั้งค่า MongoDB
+
+**วิธี A: MongoDB Atlas (ฟรี ไม่ต้องติดตั้งโปรแกรม)**
+
+1. สมัครและเข้าสู่ระบบที่ [mongodb.com/atlas](https://www.mongodb.com/atlas)
+2. สร้าง cluster: ที่หน้า Project Overview กด **Create** เลือก **M0** (ฟรี) เลือก Provider และ Region ตั้งชื่อ cluster แล้วกด **Create**
+3. สร้าง database user: ในหน้า Security Quickstart ที่ขึ้นมา ใส่ Username และ Password (หรือใช้รหัสที่ Atlas สุ่มให้) แล้วกด **Create Database User** จดรหัสผ่านไว้ เพราะดูย้อนหลังไม่ได้ ควรใช้ตัวอักษรกับตัวเลขเท่านั้น ถ้ามีอักขระพิเศษต้องแปลงในขั้นที่ 6 (ดูหมายเหตุด้านล่าง)
+4. อนุญาต IP: ในหน้าเดียวกันกด **Add My Current IP Address** แล้วกด **Finish and Close** ถ้าภายหลังเปลี่ยนเครือข่าย (เช่น ย้ายจากบ้านไปมหาวิทยาลัย) ให้เพิ่ม IP ใหม่ที่เมนู **Network Access** (หรือ **IP Access List**) ฝั่งซ้าย
+5. ขอ connection string: ที่เมนู **Database > Clusters** กด **Connect** ที่ cluster เลือก **Drivers** แล้วคัดลอก connection string ที่ขึ้นต้นด้วย `mongodb+srv://`
+6. แก้ connection string ให้ครบ 2 จุด
+   - แทน `<password>` (หรือ `<db_password>`) ด้วยรหัสผ่านจริง ไม่ต้องเหลือเครื่องหมาย `<` `>`
+   - เติมชื่อฐานข้อมูล `/aimslog` ต่อจาก `.mongodb.net` และก่อนเครื่องหมาย `?`
+
+   ```
+   ก่อน: mongodb+srv://myuser:<password>@cluster0.abcde.mongodb.net/?retryWrites=true&w=majority
+   หลัง: mongodb+srv://myuser:MyPass123@cluster0.abcde.mongodb.net/aimslog?retryWrites=true&w=majority
+   ```
+
+   ชื่อฐานข้อมูลตั้งเองได้ ระบบจะสร้างให้เมื่อมีข้อมูลชุดแรก
+7. นำสตริงที่แก้แล้วไปใส่เป็นค่า `MONGO_URI` ในไฟล์ `backend/.env` (ขั้นตอนอยู่ในหัวข้อ Backend ด้านล่าง)
+
+หมายเหตุ: ถ้ารหัสผ่านมีอักขระพิเศษ ต้องแปลงก่อนใส่ เช่น `@` เป็น `%40` และ `:` เป็น `%3A` ถ้าไม่อยากแปลง ให้ไปที่ **Database Access** แล้วตั้งรหัสผ่านใหม่ที่เป็นตัวอักษรกับตัวเลข
+
+**วิธี B: MongoDB ในเครื่อง**
+
+ติดตั้ง [MongoDB Community Server](https://www.mongodb.com/try/download/community) แล้วเปิดบริการให้ทำงาน หรือใช้ Docker
+
+```bash
+docker run -d --name aimslog-mongo -p 27017:27017 mongo:7
+```
+
+ค่า `MONGO_URI` ที่ใช้คือ `mongodb://localhost:27017/aimslog`
+
+**ตรวจว่าเชื่อมต่อได้** หลังตั้งค่า `.env` และรัน `npm run dev` แล้ว เปิด `http://localhost:4000/api/health` ต้องเห็น `"database": "connected"`
+
+| อาการ | สาเหตุและวิธีแก้ |
+|---|---|
+| ค้างแล้ว timeout (`ReplicaSetNoPrimary`, `Server selection timed out`) | IP ของเครื่องยังไม่อยู่ใน Network Access ให้เพิ่ม |
+| `bad auth` หรือ `Authentication failed` | username หรือรหัสผ่านใน `MONGO_URI` ไม่ตรงกับ database user หรือรหัสมีอักขระพิเศษที่ยังไม่แปลง |
+| `querySrv ECONNREFUSED` | เครือข่ายบล็อก DNS ให้ตั้ง `DNS_SERVERS=8.8.8.8,1.1.1.1` ใน `.env` |
 
 ### Backend
 
